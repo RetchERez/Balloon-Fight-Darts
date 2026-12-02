@@ -1,37 +1,52 @@
-# Balloon Fight Darts (NES) [WIP]
+# Balloon Fight with Darts (NES)
 
-Balloon Fight (USA) where you can throw darts. A dart pops an enemy's balloon from the side, but the enemy still parachutes down and you still have to kick it, so the original height game stays. Later versions add enemies that throw darts back and new phases built around them.
+Balloon Fight (USA) where you can throw darts, and some enemies throw them back. A dart pops a balloon from the side, but the enemy still parachutes down and you still have to kick it before it lands, so the original game of staying above your enemies still matters. Made to feel like something Nintendo could have shipped in 1985: same phases, same scoring, same sounds, nothing added that the game did not already have.
 
-**Status:** v0.1 demo, work in progress. The patch is not public yet; this repo holds the source, tools and design notes.
+**Status:** v1.0 released. Download the BPS patch from the [Releases page](https://github.com/RetchERez/Balloon-Fight-Darts/releases).
 
 <p>
-<img src="screenshots/1_throw.png" width="360"> <img src="screenshots/2_pop.png" width="360">
-<img src="screenshots/3_second_dart.png" width="360"> <img src="screenshots/4_two_parachutes.png" width="360">
+<img src="screenshots/v10_01_title.png" width="360"> <img src="screenshots/v10_02_phase1_pop.png" width="360">
+<img src="screenshots/v10_04_enemy_darts.png" width="360"> <img src="screenshots/v10_05_two_player.png" width="360">
+<img src="screenshots/v10_06_flipper_phase.png" width="360"> <img src="screenshots/v10_07_bonus_stage.png" width="360">
 </p>
 
-## v0.1 demo
+## Features
 
-- **B throws a dart** in 1-player Balloon Fight; A still flaps
-- **Straight sideways flight** in the direction you face, sinking slowly
-- **One dart on screen** at a time
-- **Pops flying enemies** using the game's own balloon-pop code, with the normal 500 points
-- **Parachute and kick kept** so a dart starts a kill but never finishes it
-- **Stops at platforms, the water and the screen edge**
-- **Everything else unchanged** with the attract demo and Balloon Trip checked frame for frame against the original
+- **B throws a dart** in Balloon Fight, 1-player and 2-player; A flaps as before
+- **One dart per player** on screen at a time, so every throw counts
+- **Darts fly straight** the way you face and sink slowly, stopping at platforms, the water and the screen edge
+- **A dart pops the balloon, not the enemy** so it parachutes down and you still have to kick it for the points
+- **Normal scoring** with the game's own pop, 500 points and score popup
+- **Green and yellow enemies throw back** after a short flash, so you always get a warning
+- **Yellow enemies throw faster** than green ones; pink enemies never throw
+- **Enemy darts cost one balloon** just like being bumped from above
+- **Enemies only throw when lined up** with you and facing you, so staying off their level keeps you safe
+- **Phase 1 has no enemy darts** so new players learn the dart first; the throwing starts as greens appear
+- **2-player darts hit the other player** for real Balloon Fight rivalry
+- **Bonus stages and Balloon Trip are untouched** and play exactly like the original
+- **Title screen reads WITH DARTS** under the logo
+- **Throw sound** uses the game's own bump sound
 
-Not in v0.1: Player 2 darts, darts in Balloon Trip and bonus stages, enemies that throw darts, new phases, a throw sound
+## Controls
 
-## Plans
+| Button | Balloon Fight | Balloon Trip |
+|---|---|---|
+| A | Flap | Flap |
+| B | Throw a dart | Flap (unchanged) |
+| D-pad | Move | Move |
+| Start | Pause | Pause |
 
-- Enemies that telegraph and throw darts, an enemy with a spiked cap that has to be darted, a high darter for late phases
-- New phases with cover, lanes and flippers that bounce darts
-- A level tool that turns one text layout into background tiles and collision data
+## Patching
 
-The design and the reasoning behind it are in [CONCEPT.md](CONCEPT.md).
+1. Get a clean **Balloon Fight (USA)** ROM (No-Intro, CRC32 `87D538E4`, SHA-1 `49dd51d3dcdc7624b69798f472d4edc3874f3502`)
+2. Apply `Balloon Fight Darts v1.0.bps` with [Floating IPS](https://www.romhacking.net/utilities/1040/), [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/) or Beat
+3. The result is 40,976 bytes, CRC32 `E22C4523`, SHA-1 `1e6286908e98bb0541ce037b511cb585e605a191`
 
-## Building
+The patched ROM is NROM-256 (mapper 0, 32 KB PRG), so it runs on every emulator and flash cart that runs the original.
 
-The game code is not in this repo. The build uses einstein95's disassembly, which rebuilds the USA ROM byte for byte, and applies three small hooks to it.
+## Building from source
+
+The game code is not in this repo. The build uses einstein95's disassembly, which rebuilds the USA ROM byte for byte, and adds a few small hooks to it.
 
 1. Clone the disassembly into `ref/einstein95` at commit `b944d65`:
    `git clone https://github.com/einstein95/BalloonFightNES ref/einstein95`
@@ -43,14 +58,16 @@ The game code is not in this repo. The build uses einstein95's disassembly, whic
 |---|---|
 | `src/darts.asm` | All new code, placed in the added 16 KB at $8000 |
 | `src/nrom256.cfg` | Linker config for the 32 KB (NROM-256) build |
-| `tools/apply_hooks.py` | Adds the three hooks to the disassembly; each keeps its byte count so no original code moves |
+| `tools/apply_hooks.py` | Adds the hooks to the disassembly; each keeps its byte count so no original code moves |
 | `tools/chr_dart.py` | Draws the dart into a blank sprite tile |
 | `tools/bps.py` | BPS patch maker and applier that copies the original code from the source ROM |
 | `tools/run.py` | Headless Mesen 2 test runner with scripted input, RAM logging, pokes and a dart bot |
-| `NOTES.md` | Technical notes: RAM map, phase data format, free space, how the dart hooks in |
+| `tools/sweep.py` | Balance sweep: runs every combat phase with the bot and counts throws and hits |
+| `tools/shots.py` | Finds screenshot frames with the most dart action |
+| `NOTES.md` | Technical notes: RAM map, hooks, dart and enemy rules, test results |
 | `SOURCES.md` | Disassemblies, wiki pages and tools used |
 
-Base ROM: Balloon Fight (USA), No-Intro, SHA-1 `49dd51d3dcdc7624b69798f472d4edc3874f3502`. No ROMs or game code are included here.
+No ROMs or game code are included here.
 
 ## Credits
 

@@ -7,7 +7,9 @@ Read this file first when resuming.
 
 - 2026-12-01: research pass done (this file)
 - 2026-12-02: **v0.1 Demo built and tested in Mesen** (`demo/`): P1 throws a dart with B; pops flying enemies via the game's own pop routine; parachute + kick kept. Attract demo and Balloon Trip verified frame-identical to the original. Not yet playtested by hand
-- Next: hands-on playtest of the demo; then the open questions below, P2 darts, darter enemy
+- 2026-12-02: **v1.0 released** (GitHub release v1.0, BPS only). Both players throw; green and yellow enemies flash and throw back; pink never throws; enemy dart costs one balloon; title says WITH DARTS. Balloon Trip and bonus stages have no darts. Attract demo matches the original except the new title row; Balloon Trip frame-identical
+- v1.0 result: 40,976 bytes, CRC32 E22C4523, SHA-1 1e6286908e98bb0541ce037b511cb585e605a191; BPS CRC32 2144DF1C
+- Next (v1.1 ideas): hands-on feel check from the user, loop-2 difficulty (faster enemy throws after phase 16), new phases
 
 ## Build (2026-12-02)
 
@@ -26,6 +28,17 @@ Read this file first when resuming.
 - Sprite slot 1 (`$0204`) is never visible in Balloon Fight play (only Balloon Trip's start platform uses it); bonus-stage load writes $F0 there
 - Free RAM: $0638-$06F6 never written in title/demo/1P/Trip runs; darts use $0640-$064A
 - Platform collision arrays are pixel coordinates; dart centre test against (left, right, top, bottom) works
+
+## v1.0 rules and code (2026-12-02)
+
+- B throws in Balloon Fight, 1P and 2P; B never flaps there (A flaps). One dart per player. Player darts pop enemies and the other player
+- Enemy darts: green (type 1) and yellow (type 2) flying enemies throw; pink (type 0) never. Throw needs: lined up (|dy| < 12 px), 24+ px away, facing a live non-invincible player, free enemy slot (2 enemy darts max). Wind-up flash 30 frames (green) / 20 (yellow), then throw. Cooldown 150 / 90 frames + (frame & 63). Phase start staggers first throws to 120 + 16 per slot frames
+- An enemy dart hits a player like an enemy bump from above: one balloon lost, using the same pop routine
+- Throw sound: `$F1 |= $02` (the bump sound)
+- Hooks added in v1.0: `$D91B` / `$D91F` title pointer list (`title_list` = original $D930 data + `WITH DARTS` row)
+- RAM $0640-$0672: D_ACT/D_X/D_Y/D_DIR/D_T/D_OWN (4 slots: 0 P1, 1 P2, 2-3 enemies), E_COOL $0658[8], E_WIND $0660[8], P_PREV $0668[2], temps $066A+
+- OAM: P1 dart $0204, P2 $0200, enemy darts $0208/$020C (fish sprites; they flicker while the fish is out)
+- Bot sweep (`tools/sweep.py`, 12 combat phases): enemy throws 0 (phase 1) rising to 3-18 per minute, hits on P1 0-4 per minute
 
 ## Base ROM
 

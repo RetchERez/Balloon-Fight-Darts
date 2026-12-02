@@ -17,6 +17,8 @@
 !/tools/bps.py
 !/tools/chr_dart.py
 !/tools/run.py
+!/tools/sweep.py
+!/tools/shots.py
 *.nes
 *.bps
 *.ips

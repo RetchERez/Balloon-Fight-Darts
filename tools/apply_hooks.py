@@ -46,6 +46,13 @@ HOOKS = [
     ("  jsr _func_cb74                 ; $F2DD  20 74 CB\n",
      ".ifdef darts\n  jsr dart_frame                 ; $F2DD  darts: _func_cb74, then move/draw dart\n.else\n"
      "  jsr _func_cb74                 ; $F2DD  20 74 CB\n.endif\n"),
+    # title screen: use our pointer list (original title data + one extra line)
+    (".ifndef japan\n  lda #$2C                       ; $D91B  A9 2C\n",
+     ".ifdef darts\n  lda #<title_list               ; $D91B  darts: title pointer list (lo)\n"
+     ".elseif .not .defined(japan)\n  lda #$2C                       ; $D91B  A9 2C\n"),
+    ("  lda #$D9                       ; $D91F  A9 D9\n",
+     ".ifdef darts\n  lda #>title_list               ; $D91F  darts: title pointer list (hi)\n"
+     ".else\n  lda #$D9                       ; $D91F  A9 D9\n.endif\n"),
 ]
 
 
