@@ -1,0 +1,23 @@
+# Whitelist: only these are published. No ROMs, patches, builds, disassembly copies or tool binaries
+/*
+!/.gitignore
+!/README.md
+!/NOTES.md
+!/CONCEPT.md
+!/SOURCES.md
+!/build.sh
+!/screenshots/
+!/src/
+/src/*
+!/src/darts.asm
+!/src/nrom256.cfg
+!/tools/
+/tools/*
+!/tools/apply_hooks.py
+!/tools/bps.py
+!/tools/chr_dart.py
+!/tools/run.py
+*.nes
+*.bps
+*.ips
+*.zip
