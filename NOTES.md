@@ -9,6 +9,7 @@ Read this file first when resuming.
 - 2026-12-02: **v0.1 Demo built and tested in Mesen** (`demo/`): P1 throws a dart with B; pops flying enemies via the game's own pop routine; parachute + kick kept. Attract demo and Balloon Trip verified frame-identical to the original. Not yet playtested by hand
 - 2026-12-02: **v1.0 released** (GitHub release v1.0, BPS only). Both players throw; green and yellow enemies flash and throw back; pink never throws; enemy dart costs one balloon; title says WITH DARTS. Balloon Trip and bonus stages have no darts. Attract demo matches the original except the new title row; Balloon Trip frame-identical
 - v1.0 result: 40,976 bytes, CRC32 E22C4523, SHA-1 1e6286908e98bb0541ce037b511cb585e605a191; BPS CRC32 2144DF1C
+- 2026-12-06 full v1.0 check passed: `tools/fullrun.py` walked phases 1-16 and two more loops in 1P and 2P (headers 0-F then 4-F twice) with no hang; `run.py --lagaddr F2E0` shows 0 lag frames in a busy 2P phase 14 (darts and original), main loop past the hook by scanline 220 worst case (original 208, vblank 241); enemy flash leaves normal palettes on every frame except the throw frame itself; pause freezes and hides the dart like every sprite; phase clear with a dart in the air hides it; only hook bytes and 6 bytes of a blank CHR tile differ from the original
 - Next (v1.1 ideas): hands-on feel check from the user, loop-2 difficulty (faster enemy throws after phase 16), new phases
 
 ## Build (2026-12-02)

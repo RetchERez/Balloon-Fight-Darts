@@ -19,6 +19,16 @@ local f = 0
 local BOT = %(bot)s
 local POKES = {%(pokes)s}
 local ramlog = io.open(OUT .. "/ram.tsv", "w")
+local LAGADDR = %(lagaddr)d
+local hits, lastline = 0, -1
+local laglog = nil
+if LAGADDR > 0 then
+  laglog = io.open(OUT .. "/lag.tsv", "w")
+  emu.addMemoryCallback(function()
+    hits = hits + 1
+    lastline = emu.getState()["ppu.scanline"]
+  end, emu.callbackType.exec, LAGADDR, LAGADDR)
+end
 emu.addEventCallback(function()
   local pad = {}
   for _, r in ipairs(INPUTS) do
@@ -54,11 +64,13 @@ emu.addEventCallback(function()
     for _, a in ipairs(RAM) do row[#row+1] = string.format("%%02X", emu.read(a, emu.memType.nesMemory)) end
     ramlog:write(table.concat(row, "\t") .. "\n")
   end
+  if laglog then laglog:write(f .. "\t" .. hits .. "\t" .. lastline .. "\n"); hits, lastline = 0, -1 end
   if SHOTS[f] then
     local h = io.open(OUT .. "/f" .. f .. ".png", "wb"); h:write(emu.takeScreenshot()); h:close()
   end
   if f >= FRAMES then
     ramlog:close()
+    if laglog then laglog:close() end
     local h = io.open(OUT .. "/done.txt", "w"); h:write(tostring(f)); h:close()
     emu.stop(0)
   end
@@ -75,6 +87,7 @@ def main():
     ap.add_argument("--ram", default="")
     ap.add_argument("--bot", action="store_true")
     ap.add_argument("--poke", default="", help="frame:addr=val;... (hex addr/val)")
+    ap.add_argument("--lagaddr", default="0", help="hex address; log hits per frame and scanline to lag.tsv")
     ap.add_argument("--timeout", type=int, default=120)
     a = ap.parse_args()
     out = pathlib.Path(a.out).resolve()
@@ -95,7 +108,7 @@ def main():
         ad, v = rest.split('=')
         pokes.append('{%d,%d,%d}' % (int(fr), int(ad, 16), int(v, 16)))
     pokes = ','.join(pokes)
-    lua = LUA % dict(out=str(out).replace("\\", "/"), frames=a.frames, inputs=",".join(inputs), shots=shots, ram=ram, bot='true' if a.bot else 'false', pokes=pokes)
+    lua = LUA % dict(out=str(out).replace("\\", "/"), frames=a.frames, inputs=",".join(inputs), shots=shots, ram=ram, bot='true' if a.bot else 'false', pokes=pokes, lagaddr=int(a.lagaddr, 16))
     script = out / "run.lua"
     script.write_text(lua)
     r = subprocess.run([str(MESEN), "--testrunner", str(pathlib.Path(a.rom).resolve()), str(script)],

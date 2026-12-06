@@ -19,6 +19,7 @@
 !/tools/run.py
 !/tools/sweep.py
 !/tools/shots.py
+!/tools/fullrun.py
 *.nes
 *.bps
 *.ips
