@@ -1,6 +1,6 @@
 """Find screenshot-worthy frames: run phases with the bot, score frames by on-screen dart action.
 
-python tools/shots.py   ->  test/out/shots/<run>/best_*.png and a contact sheet per run
+python tools/shots.py   ->  test/out/shots/<run>/f<frame>.png and sheet.png (8 best frames) per run
 """
 import subprocess, sys, pathlib, concurrent.futures as cf
 from PIL import Image
@@ -18,13 +18,12 @@ def kill_to(h):
 
 
 RUNS = {
-    "phase01": ([], "60-63:start"),
-    "phase02": (kill_to(1), "60-63:start"),
-    "phase05": (kill_to(5), "60-63:start"),
-    "phase09": (kill_to(8), "60-63:start"),
-    "phase13": (kill_to(12), "60-63:start"),
-    "phase14": (kill_to(13), "60-63:start"),
-    "twoplayer": (kill_to(4), "60-61:select;90-93:start"),
+    "phase03": (kill_to(2), "60-63:start"),
+    "phase06": (kill_to(5), "60-63:start"),
+    "phase10": (kill_to(9), "60-63:start"),
+    "phase15": (kill_to(14), "60-63:start"),
+    "two_p06": (kill_to(5), "60-61:select;90-93:start"),
+    "two_p11": (kill_to(10), "60-61:select;90-93:start"),
 }
 
 
@@ -32,7 +31,7 @@ def run(name):
     pokes, inp = RUNS[name]
     pokes = pokes + [f"{f}:41=05" for f in range(600, FR, 300)] + [f"{f}:42=05" for f in range(600, FR, 300)]
     out = ROOT / "test" / "out" / "shots" / name
-    subprocess.run([sys.executable, str(ROOT / "tools" / "run.py"), ROM, str(out), "--bot", "--frames", str(FR),
+    subprocess.run([sys.executable, str(ROOT / "tools" / "run.py"), ROM, str(out), "--bot"] + (["--bot2"] if name.startswith("two") else []) + ["--frames", str(FR),
                     "--input", inp, "--poke", ";".join(pokes), "--ram", RAM,
                     "--shots", ",".join(str(f) for f in range(700, FR, 2)), "--timeout", "400"],
                    capture_output=True)

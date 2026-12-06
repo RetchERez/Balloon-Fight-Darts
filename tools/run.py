@@ -17,6 +17,7 @@ local SHOTS = {%(shots)s}
 local RAM = {%(ram)s}
 local f = 0
 local BOT = %(bot)s
+local BOT2 = %(bot2)s
 local POKES = {%(pokes)s}
 local ramlog = io.open(OUT .. "/ram.tsv", "w")
 local LAGADDR = %(lagaddr)d
@@ -29,30 +30,48 @@ if LAGADDR > 0 then
     lastline = emu.getState()["ppu.scanline"]
   end, emu.callbackType.exec, LAGADDR, LAGADDR)
 end
+local function botpad(me, pad)
+  local function rd(a) return emu.read(a, emu.memType.nesMemory) end
+  local py, px = rd(0x9A+me), rd(0x91+me)
+  local tx, ty = nil, nil
+  for i = 2, 7 do if rd(0x88+i) == 2 then tx, ty = rd(0x91+i), rd(0x9A+i) break end end
+  if ty then
+    if py > ty + 2 and f %% 6 < 2 then pad.a = true end
+    local wantRight = tx > px
+    local facing = rd(0x448+me)
+    if math.abs(py - ty) < 12 then
+      if (facing == 1) ~= wantRight then
+        if wantRight then pad.right = true else pad.left = true end
+      elseif f %% 16 < 2 then pad.b = true end
+    end
+  elseif f %% 10 < 2 then pad.a = true end
+end
+-- Mesen's test runner has no second controller: feed pad 2 straight into $4017 reads
+local P2 = {}
+local P2ORDER = {"a", "b", "select", "start", "up", "down", "left", "right"}
+local p2idx = 1
+emu.addMemoryCallback(function(addr, value)
+  if value %% 2 == 1 then p2idx = 1 end
+end, emu.callbackType.write, 0x4016, 0x4016)
+emu.addMemoryCallback(function(addr, value)
+  local b = P2ORDER[p2idx]
+  p2idx = p2idx + 1
+  if b and P2[b] then return 0x41 end
+  return 0x40
+end, emu.callbackType.read, 0x4017, 0x4017)
 emu.addEventCallback(function()
-  local pad = {}
+  local pad, pad2 = {}, {}
   for _, r in ipairs(INPUTS) do
     if f >= r[1] and f <= r[2] then
-      for _, b in ipairs(r[3]) do pad[b] = true end
+      for _, b in ipairs(r[3]) do
+        if string.sub(b, 1, 2) == "p2" then pad2[string.sub(b, 3)] = true else pad[b] = true end
+      end
     end
   end
-  if BOT and f > 250 then
-    local function rd(a) return emu.read(a, emu.memType.nesMemory) end
-    local py, px = rd(0x9A), rd(0x91)
-    local tx, ty = nil, nil
-    for i = 2, 7 do if rd(0x88+i) == 2 then tx, ty = rd(0x91+i), rd(0x9A+i) break end end
-    if ty then
-      if py > ty + 2 and f %% 6 < 2 then pad.a = true end
-      local wantRight = tx > px
-      local facing = rd(0x448)
-      if math.abs(py - ty) < 12 then
-        if (facing == 1) ~= wantRight then
-          if wantRight then pad.right = true else pad.left = true end
-        elseif f %% 16 < 2 then pad.b = true end
-      end
-    elseif f %% 10 < 2 then pad.a = true end
-  end
+  if BOT and f > 250 then botpad(0, pad) end
+  if BOT2 and f > 250 then botpad(1, pad2) end
   emu.setInput(pad, 0)
+  P2 = pad2
 end, emu.eventType.inputPolled)
 emu.addEventCallback(function()
   f = f + 1
@@ -86,6 +105,7 @@ def main():
     ap.add_argument("--shots", default="")
     ap.add_argument("--ram", default="")
     ap.add_argument("--bot", action="store_true")
+    ap.add_argument("--bot2", action="store_true", help="bot also plays P2; input buttons prefixed p2 go to pad 2")
     ap.add_argument("--poke", default="", help="frame:addr=val;... (hex addr/val)")
     ap.add_argument("--lagaddr", default="0", help="hex address; log hits per frame and scanline to lag.tsv")
     ap.add_argument("--timeout", type=int, default=120)
@@ -108,7 +128,7 @@ def main():
         ad, v = rest.split('=')
         pokes.append('{%d,%d,%d}' % (int(fr), int(ad, 16), int(v, 16)))
     pokes = ','.join(pokes)
-    lua = LUA % dict(out=str(out).replace("\\", "/"), frames=a.frames, inputs=",".join(inputs), shots=shots, ram=ram, bot='true' if a.bot else 'false', pokes=pokes, lagaddr=int(a.lagaddr, 16))
+    lua = LUA % dict(out=str(out).replace("\\", "/"), frames=a.frames, inputs=",".join(inputs), shots=shots, ram=ram, bot='true' if a.bot else 'false', bot2='true' if a.bot2 else 'false', pokes=pokes, lagaddr=int(a.lagaddr, 16))
     script = out / "run.lua"
     script.write_text(lua)
     r = subprocess.run([str(MESEN), "--testrunner", str(pathlib.Path(a.rom).resolve()), str(script)],

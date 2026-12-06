@@ -4,10 +4,13 @@ Balloon Fight (USA) where you can throw darts, and some enemies throw them back.
 
 **Status:** v1.0 released. Download the BPS patch from the [Releases page](https://github.com/RetchERez/Balloon-Fight-Darts/releases).
 
+<p><img src="screenshots/v1.0/balloon_fight_darts.gif" width="512"></p>
+
 <p>
-<img src="screenshots/v10_01_title.png" width="360"> <img src="screenshots/v10_02_phase1_pop.png" width="360">
-<img src="screenshots/v10_04_enemy_darts.png" width="360"> <img src="screenshots/v10_05_two_player.png" width="360">
-<img src="screenshots/v10_06_flipper_phase.png" width="360"> <img src="screenshots/v10_07_bonus_stage.png" width="360">
+<img src="screenshots/v1.0/01_enemies_throw_back.png" width="360"> <img src="screenshots/v1.0/02_dart_pop_500.png" width="360">
+<img src="screenshots/v1.0/03_lightning.png" width="360"> <img src="screenshots/v1.0/04_late_phase.png" width="360">
+<img src="screenshots/v1.0/05_two_player.png" width="360"> <img src="screenshots/v1.0/06_two_player_crossfire.png" width="360">
+<img src="screenshots/v1.0/07_player2_darts_player1.png" width="360">
 </p>
 
 ## Features
