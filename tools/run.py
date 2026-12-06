@@ -18,6 +18,7 @@ local RAM = {%(ram)s}
 local f = 0
 local BOT = %(bot)s
 local BOT2 = %(bot2)s
+local KICK = %(kick)d
 local POKES = {%(pokes)s}
 local ramlog = io.open(OUT .. "/ram.tsv", "w")
 local LAGADDR = %(lagaddr)d
@@ -75,6 +76,21 @@ emu.addEventCallback(function()
 end, emu.eventType.inputPolled)
 emu.addEventCallback(function()
   f = f + 1
+  if KICK > 0 and f >= KICK and f %% 40 == 0 then
+    -- test helper: put P1 just above a 1-balloon enemy (parachuting or pumping) so the game's own kick lands
+    local function rd(a) return emu.read(a, emu.memType.nesMemory) end
+    if rd(0x88) >= 1 and rd(0x88) < 0x80 then
+      for i = 2, 7 do
+        if rd(0x88+i) == 1 then
+          emu.write(0x91, rd(0x91+i), emu.memType.nesMemory)
+          emu.write(0x9A, math.max(rd(0x9A+i) - 20, 8), emu.memType.nesMemory)
+          emu.write(0x042D, 0, emu.memType.nesMemory)
+          emu.write(0x0412, 0, emu.memType.nesMemory)
+          break
+        end
+      end
+    end
+  end
   for _, pk in ipairs(POKES) do
     if pk[1] == f then emu.write(pk[2], pk[3], emu.memType.nesMemory) end
   end
@@ -105,6 +121,7 @@ def main():
     ap.add_argument("--shots", default="")
     ap.add_argument("--ram", default="")
     ap.add_argument("--bot", action="store_true")
+    ap.add_argument("--kick", type=int, default=0, help="test helper from this frame on: move P1 above a 1-balloon enemy every 40 frames so it gets kicked")
     ap.add_argument("--bot2", action="store_true", help="bot also plays P2; input buttons prefixed p2 go to pad 2")
     ap.add_argument("--poke", default="", help="frame:addr=val;... (hex addr/val)")
     ap.add_argument("--lagaddr", default="0", help="hex address; log hits per frame and scanline to lag.tsv")
@@ -128,7 +145,7 @@ def main():
         ad, v = rest.split('=')
         pokes.append('{%d,%d,%d}' % (int(fr), int(ad, 16), int(v, 16)))
     pokes = ','.join(pokes)
-    lua = LUA % dict(out=str(out).replace("\\", "/"), frames=a.frames, inputs=",".join(inputs), shots=shots, ram=ram, bot='true' if a.bot else 'false', bot2='true' if a.bot2 else 'false', pokes=pokes, lagaddr=int(a.lagaddr, 16))
+    lua = LUA % dict(out=str(out).replace("\\", "/"), frames=a.frames, inputs=",".join(inputs), shots=shots, ram=ram, bot='true' if a.bot else 'false', bot2='true' if a.bot2 else 'false', kick=a.kick, pokes=pokes, lagaddr=int(a.lagaddr, 16))
     script = out / "run.lua"
     script.write_text(lua)
     r = subprocess.run([str(MESEN), "--testrunner", str(pathlib.Path(a.rom).resolve()), str(script)],

@@ -11,6 +11,7 @@ Read this file first when resuming.
 - v1.0 result: 40,976 bytes, CRC32 E22C4523, SHA-1 1e6286908e98bb0541ce037b511cb585e605a191; BPS CRC32 2144DF1C
 - 2026-12-06 full v1.0 check passed: `tools/fullrun.py` walked phases 1-16 and two more loops in 1P and 2P (headers 0-F then 4-F twice) with no hang; `run.py --lagaddr F2E0` shows 0 lag frames in a busy 2P phase 14 (darts and original), main loop past the hook by scanline 220 worst case (original 208, vblank 241); enemy flash leaves normal palettes on every frame except the throw frame itself; pause freezes and hides the dart like every sprite; phase clear with a dart in the air hides it; only hook bytes and 6 bytes of a blank CHR tile differ from the original
 - 2026-12-06 second check pass: P2 throws, pops enemies and knocks P1's balloons off; enemy darts hit P2 (P1 out of play); enemies throw and hit on loop 2 (header 6 after F); release BPS applied with Rom Patcher JS 3.0 gives the same SHA-1. `run.py` pad 2: Mesen's test runner has no second controller, so the runner answers $4017 reads itself (buttons prefixed `p2`, `--bot2`)
+- 2026-12-06 beatable check: dart bot plus `run.py --kick` (moves P1 above a 1-balloon enemy so the game's own kick lands; no enemy RAM edits) cleared phase 1 and phase 2 by play; 10 dart pops, 7 of those enemies then kicked out normally (popup, points, phase clear)
 - Next (v1.1 ideas): hands-on feel check from the user, loop-2 difficulty (faster enemy throws after phase 16), new phases
 
 ## Build (2026-12-02)
